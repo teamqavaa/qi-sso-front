@@ -459,3 +459,25 @@ export async function changePasswordAction(formData: FormData): Promise<Password
     return { ok: false, error: NETWORK };
   }
 }
+
+/** Renvoie l'email de vérification de l'adresse (POST /api/auth/email/verify/resend/, 1 envoi / minute). */
+export async function resendVerificationEmailAction(): Promise<{ ok: boolean; message: string }> {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value;
+  if (!accessToken) return { ok: false, message: "Session expirée : reconnectez-vous." };
+
+  try {
+    const response = await fetch(`${DJANGO_API_URL}/api/auth/email/verify/resend/`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      return { ok: true, message: data.email_verified ? "Adresse déjà vérifiée." : "Email envoyé : vérifiez votre boîte de réception." };
+    }
+    return { ok: false, message: data.detail || "Impossible d'envoyer l'email pour le moment." };
+  } catch {
+    return { ok: false, message: "Impossible de joindre le serveur d'authentification." };
+  }
+}

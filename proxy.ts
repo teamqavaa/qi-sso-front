@@ -11,7 +11,8 @@ import {
 } from "@/lib/sso";
 
 // "/password" : mot de passe oublié (visiteur) ou changement de mot de passe (connecté)
-const publicRoutes = ["/", "/password"];
+// /email-verified : page ouverte depuis le lien de vérification reçu par email (souvent sans session)
+const publicRoutes = ["/", "/password", "/email-verified"];
 
 /** Modification de cookie : value absente = suppression. */
 type CookieUpdate = { name: string; value?: string; maxAge?: number };
