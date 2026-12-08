@@ -4,18 +4,18 @@ import SidePanel from "@/components/auth/SidePanel";
 
 const MESSAGES: Record<string, { title: string; text: string; ok: boolean }> = {
   success: {
-    title: "Adresse email vérifiée",
-    text: "Merci ! Votre adresse email est confirmée. Vous pouvez fermer cette page ou continuer vers votre espace.",
+    title: "Email address verified",
+    text: "Thank you! Your email address is confirmed. You can close this page or continue to your account.",
     ok: true,
   },
   expired: {
-    title: "Lien expiré",
-    text: "Ce lien de vérification a expiré. Connectez-vous puis demandez un nouvel email depuis votre tableau de bord.",
+    title: "Link expired",
+    text: "This verification link has expired. Sign in, then request a new email from your dashboard.",
     ok: false,
   },
   invalid: {
-    title: "Lien invalide",
-    text: "Ce lien de vérification n'est pas valide (il a pu être modifié ou l'adresse du compte a changé). Connectez-vous pour en demander un nouveau.",
+    title: "Invalid link",
+    text: "This verification link is not valid (it may have been altered, or the account's email address has changed). Sign in to request a new one.",
     ok: false,
   },
 };
@@ -35,7 +35,7 @@ export default async function EmailVerifiedPage({ searchParams }: { searchParams
             href="/dashboard"
             className="inline-block rounded-[4px] bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition"
           >
-            Aller à mon espace
+            Go to my account
           </a>
         </div>
       </div>

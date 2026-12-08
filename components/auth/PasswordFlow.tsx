@@ -42,7 +42,7 @@ function PasswordInput({ id, name, label, autoComplete }: { id: string; name: st
         <button
           type="button"
           onClick={() => setVisible(!visible)}
-          aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          aria-label={visible ? "Hide password" : "Show password"}
           className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[4px] text-slate-500 hover:bg-slate-100"
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -108,7 +108,7 @@ export default function PasswordFlow({ signedInEmail }: { signedInEmail: string 
 
   const passwordsMatch = (formData: FormData) => {
     if (formData.get("new_password") !== formData.get("confirm_password")) {
-      setError("Les deux mots de passe ne correspondent pas.");
+      setError("The two passwords do not match.");
       return false;
     }
     return true;

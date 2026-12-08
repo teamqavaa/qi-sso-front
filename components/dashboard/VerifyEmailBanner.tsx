@@ -12,7 +12,7 @@ export default function VerifyEmailBanner({ email }: { email: string }) {
   return (
     <div role="status" className="rounded-[4px] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
       <p>
-        Confirmez votre adresse <strong>{email}</strong> grâce au lien reçu par email.
+        Please confirm your email address <strong>{email}</strong> using the link we sent you.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <button
@@ -21,7 +21,7 @@ export default function VerifyEmailBanner({ email }: { email: string }) {
           onClick={() => startTransition(async () => setResult(await resendVerificationEmailAction()))}
           className="rounded-[4px] border border-amber-300 bg-white px-3 py-1.5 font-semibold hover:bg-amber-100 disabled:opacity-60"
         >
-          {pending ? "Envoi…" : "Renvoyer l'email"}
+          {pending ? "Sending…" : "Resend email"}
         </button>
         {result && <span className={result.ok ? "text-emerald-700" : "text-red-700"}>{result.message}</span>}
       </div>
