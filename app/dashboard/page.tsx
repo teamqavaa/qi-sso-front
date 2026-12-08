@@ -12,18 +12,18 @@ export default function Dashboard() {
           href="/password"
           className="rounded-[4px] border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
         >
-          Changer le mot de passe
+          Change password
         </a>
         {/* Déconnexion globale : toutes les applications connectées via le SSO */}
         <a
           href="/api/auth/logout"
           className="rounded-[4px] border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
         >
-          Se déconnecter
+          Sign out
         </a>
         </div>
       </div>
-      <p className="text-slate-500">Bienvenue sur votre espace sécurisé.</p>
+      <p className="text-slate-500">Welcome to your secure space.</p>
 
       {/* Affichage des informations du profil connecté */}
       <Profile />

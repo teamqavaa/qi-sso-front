@@ -11,7 +11,7 @@ export default async function Profile() {
   if (error || !user) {
     return (
       <div className="p-4 text-sm text-red-500 bg-red-50 rounded-lg">
-        Erreur : Vous devez être connecté pour voir cette page.
+        Error: you must be signed in to view this page.
       </div>
     );
   }
@@ -34,7 +34,7 @@ export default async function Profile() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Nom Complet</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Full name</span>
           <p className="text-base text-slate-800 dark:text-slate-200 font-medium">{user.name}</p>
         </div>
 
@@ -45,13 +45,13 @@ export default async function Profile() {
 
         {user.phone && (
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Téléphone</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Phone</span>
             <p className="text-base text-slate-800 dark:text-slate-200">{user.phone}</p>
           </div>
         )}
 
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1 block">Mes Rôles SSO</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1 block">My SSO roles</span>
           <div className="flex flex-wrap gap-2">
             {user.roles && user.roles.length > 0 ? (
               user.roles.map((role: string) => (
@@ -60,7 +60,7 @@ export default async function Profile() {
                 </Badge>
               ))
             ) : (
-              <span className="text-sm text-slate-500">Aucun rôle attribué</span>
+              <span className="text-sm text-slate-500">No role assigned</span>
             )}
           </div>
         </div>

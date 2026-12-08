@@ -135,7 +135,7 @@ async function handleSSORedirection(
       const newAccessToken = await refreshSession();
       if (!newAccessToken) {
         await clearAuthCookies();
-        return { error: "Votre session a expiré, veuillez vous reconnecter." };
+        return { error: "Your session has expired. Please sign in again." };
       }
       response = await requestSSOCode(newAccessToken, params, params.redirectUri);
     }
@@ -152,16 +152,16 @@ async function handleSSORedirection(
     }
 
     console.error("Échec generate-code SSO :", response.status, data);
-    return { error: data.error_description || data.error || data.detail || "Échec génération code SSO." };
+    return { error: data.error_description || data.error || data.detail || "Could not generate the SSO code." };
   } catch {
-    return { error: "Erreur réseau avec le serveur d'autorisation SSO." };
+    return { error: "Network error while contacting the SSO authorization server." };
   }
 }
 
 /** Enregistre la session issue d'un login (email ou Google) puis gère la redirection SSO. */
 async function completeLogin(data: SSOLoginResponse, params: OAuthParams): Promise<AuthActionResult> {
   if (!data.access) {
-    return { error: "Réponse inattendue du serveur d'authentification." };
+    return { error: "Unexpected response from the authentication server." };
   }
 
   await setAuthCookies({
@@ -204,7 +204,7 @@ export async function loginAction(formData: FormData): Promise<AuthActionResult>
     const data = await response.json().catch(() => ({}));
 
     if (response.status === 429) {
-      return { error: "Trop de tentatives. Réessayez dans une minute." };
+      return { error: "Too many attempts. Please try again in a minute." };
     }
     if (!response.ok) {
       return { error: firstError(data, "Invalid credentials.") };
@@ -225,7 +225,7 @@ export async function registerAction(formData: FormData): Promise<AuthActionResu
 
   if ((!emailInput && !phoneInput) || !password || !name) {
     return {
-      error: "Le nom, le mot de passe et au moins un identifiant (Email ou Téléphone) sont requis.",
+      error: "Name, password and at least one identifier (email or phone) are required.",
     };
   }
 
@@ -242,23 +242,23 @@ export async function registerAction(formData: FormData): Promise<AuthActionResu
 
     if (!response.ok) {
       console.error("Erreur d'inscription Django REST :", response.status, data);
-      if (data.email) return { error: "Cet e-mail est déjà utilisé ou invalide." };
-      if (data.phone) return { error: "Ce numéro de téléphone est déjà utilisé." };
+      if (data.email) return { error: "This email address is already in use or invalid." };
+      if (data.phone) return { error: "This phone number is already in use." };
       if (data.password) return { error: String(data.password[0] ?? data.password) };
-      return { error: data.detail || "Une erreur est survenue lors de l'inscription." };
+      return { error: data.detail || "An error occurred while creating your account." };
     }
 
     // 2. Connexion immédiate avec les identifiants saisis
     const loginResponse = await passwordLogin(emailInput || phoneInput!, password);
     const loginData = await loginResponse.json().catch(() => ({}));
     if (!loginResponse.ok) {
-      return { error: "Compte créé. Veuillez vous connecter." };
+      return { error: "Account created. Please sign in." };
     }
 
     return completeLogin(loginData, oauthParamsFromForm(formData));
   } catch (error) {
     console.error("Erreur réseau registerAction :", error);
-    return { error: "Impossible de joindre le serveur d'authentification." };
+    return { error: "Unable to reach the authentication server." };
   }
 }
 
@@ -269,7 +269,7 @@ export async function getMeAction() {
   const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value;
 
   if (!accessToken) {
-    return { user: null, error: "Non authentifié" };
+    return { user: null, error: "Not authenticated" };
   }
 
   try {
@@ -280,12 +280,12 @@ export async function getMeAction() {
     });
 
     if (!response.ok) {
-      return { user: null, error: "Impossible de récupérer le profil" };
+      return { user: null, error: "Unable to load the profile" };
     }
 
     return { user: await response.json(), error: null };
   } catch {
-    return { user: null, error: "Erreur réseau" };
+    return { user: null, error: "Network error" };
   }
 }
 
@@ -381,15 +381,15 @@ async function postSSO(path: string, body: Record<string, string>, accessToken?:
   return { response, data: await response.json().catch(() => ({})) };
 }
 
-const TOO_MANY = "Trop de tentatives. Réessayez dans une minute.";
-const NETWORK = "Impossible de joindre le serveur d'authentification.";
+const TOO_MANY = "Too many attempts. Please try again in a minute.";
+const NETWORK = "Unable to reach the authentication server.";
 
 /** Étape 1 : envoie un code à 6 chiffres à l'adresse du compte (réponse identique si le compte n'existe pas). */
 export async function requestPasswordResetAction(email: string): Promise<PasswordActionResult> {
   try {
     const { response, data } = await postSSO("/api/auth/password/reset/", { email: email.trim() });
     if (response.status === 429) return { ok: false, error: TOO_MANY };
-    if (!response.ok) return { ok: false, ...apiError(data, "Adresse email invalide.") };
+    if (!response.ok) return { ok: false, ...apiError(data, "Invalid email address.") };
     return { ok: true, message: data.detail };
   } catch {
     return { ok: false, error: NETWORK };
@@ -401,7 +401,7 @@ export async function verifyPasswordResetCodeAction(email: string, code: string)
   try {
     const { response, data } = await postSSO("/api/auth/password/reset/verify/", { email: email.trim(), code: code.trim() });
     if (response.status === 429) return { ok: false, error: TOO_MANY };
-    if (!response.ok) return { ok: false, ...apiError(data, "Code invalide ou expiré.") };
+    if (!response.ok) return { ok: false, ...apiError(data, "Invalid or expired code.") };
     return { ok: true };
   } catch {
     return { ok: false, error: NETWORK };
@@ -426,11 +426,11 @@ export async function confirmPasswordResetAction(
       new_password: newPassword,
     });
     if (response.status === 429) return { ok: false, error: TOO_MANY };
-    if (!response.ok) return { ok: false, ...apiError(data, "Réinitialisation impossible.") };
+    if (!response.ok) return { ok: false, ...apiError(data, "Unable to reset the password.") };
 
     const login = await passwordLogin(email, newPassword);
     const loginData = await login.json().catch(() => ({}));
-    if (!login.ok) return { ok: true, message: "Mot de passe modifié. Vous pouvez vous connecter." };
+    if (!login.ok) return { ok: true, message: "Password changed. You can now sign in." };
     return completeLogin(loginData, oauthParamsFromForm(formData));
   } catch {
     return { ok: false, error: NETWORK };
@@ -450,11 +450,11 @@ export async function changePasswordAction(formData: FormData): Promise<Password
     let result = accessToken ? await postSSO("/api/users/me/change-password/", body, accessToken) : null;
     if (!result || result.response.status === 401) {
       accessToken = (await refreshSession()) ?? undefined;
-      if (!accessToken) return { ok: false, error: "Votre session a expiré, veuillez vous reconnecter." };
+      if (!accessToken) return { ok: false, error: "Your session has expired. Please sign in again." };
       result = await postSSO("/api/users/me/change-password/", body, accessToken);
     }
     if (!result.response.ok) return { ok: false, ...apiError(result.data, "Changement impossible.") };
-    return { ok: true, message: "Mot de passe modifié avec succès." };
+    return { ok: true, message: "Password changed successfully." };
   } catch {
     return { ok: false, error: NETWORK };
   }
@@ -464,7 +464,7 @@ export async function changePasswordAction(formData: FormData): Promise<Password
 export async function resendVerificationEmailAction(): Promise<{ ok: boolean; message: string }> {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value;
-  if (!accessToken) return { ok: false, message: "Session expirée : reconnectez-vous." };
+  if (!accessToken) return { ok: false, message: "Session expired: please sign in again." };
 
   try {
     const response = await fetch(`${DJANGO_API_URL}/api/auth/email/verify/resend/`, {
@@ -474,10 +474,10 @@ export async function resendVerificationEmailAction(): Promise<{ ok: boolean; me
     });
     const data = await response.json().catch(() => ({}));
     if (response.ok) {
-      return { ok: true, message: data.email_verified ? "Adresse déjà vérifiée." : "Email envoyé : vérifiez votre boîte de réception." };
+      return { ok: true, message: data.email_verified ? "Email address already verified." : "Email sent: check your inbox." };
     }
-    return { ok: false, message: data.detail || "Impossible d'envoyer l'email pour le moment." };
+    return { ok: false, message: data.detail || "Unable to send the email right now." };
   } catch {
-    return { ok: false, message: "Impossible de joindre le serveur d'authentification." };
+    return { ok: false, message: "Unable to reach the authentication server." };
   }
 }

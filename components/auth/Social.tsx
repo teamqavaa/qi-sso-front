@@ -34,16 +34,16 @@ function GoogleLoginButton({ onError }: { onError: (message: string | null) => v
         } else if (result?.success) {
           window.location.href = "/dashboard";
         } else {
-          onError(result?.error || "Échec de la connexion Google.");
+          onError(result?.error || "Google sign-in failed.");
         }
       } catch (error) {
         console.error("Erreur inattendue lors de la connexion Google :", error);
-        onError("Échec de la connexion Google.");
+        onError("Google sign-in failed.");
       }
     },
     onError: (error) => {
       console.error("Échec de l'authentification Google (Popup) :", error);
-      onError("Connexion Google annulée ou refusée.");
+      onError("Google sign-in was cancelled or denied.");
     },
   });
 
