@@ -3,13 +3,23 @@
 import SidePanel from "./auth/SidePanel";
 import Register from "./auth/Register";
 import Login from "./auth/Login";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { checkSSOSessionAction } from "@/actions/auth"; // 👈 Import de l'action
 
+type AuthMode = "login" | "register";
+
 export default function AuthHome() {
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const searchParams = useSearchParams();
+  // Le formulaire affiché vient de l'URL : « Sign up » d'une app cliente arrive avec ?mode=register
+  const authMode: AuthMode = searchParams.get("mode") === "register" ? "register" : "login";
+
+  // Changer de formulaire met à jour ?mode= sans recharger la page (paramètres OAuth conservés)
+  const switchTo = (mode: AuthMode) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("mode", mode);
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  };
 
   const clientId = searchParams.get("client_id");
   const redirectUri = searchParams.get("redirect_uri");
@@ -40,9 +50,9 @@ export default function AuthHome() {
       <SidePanel />
 
       {authMode === "login" ? (
-        <Login onSwitchToRegister={() => setAuthMode("register")} />
+        <Login onSwitchToRegister={() => switchTo("register")} />
       ) : (
-        <Register onSwitchToLogin={() => setAuthMode("login")} />
+        <Register onSwitchToLogin={() => switchTo("login")} />
       )}
     </div>
   );
