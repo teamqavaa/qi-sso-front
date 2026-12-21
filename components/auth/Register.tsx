@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { isValidPhoneNumber, type Value } from "react-phone-number-input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import Social from "./Social";
 
 import { registerAction } from "@/actions/auth";
@@ -18,6 +20,8 @@ export default function Register({ onSwitchToLogin }: RegisterProps) {
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [phone, setPhone] = useState<Value | undefined>();
+  const phoneIsInvalid = Boolean(phone) && !isValidPhoneNumber(phone as string);
 
   // 1. Récupération de TOUS les paramètres OAuth2 / PKCE transmis par l'App A
   const clientId = searchParams.get("client_id");
@@ -29,6 +33,11 @@ export default function Register({ onSwitchToLogin }: RegisterProps) {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
+
+    if (phoneIsInvalid) {
+      setError("Enter a valid phone number for the selected country.");
+      return;
+    }
 
     const formData = new FormData(event.currentTarget);
 
@@ -113,13 +122,9 @@ export default function Register({ onSwitchToLogin }: RegisterProps) {
               <Label htmlFor="phone" className="text-slate-700 dark:text-slate-300">
                 Phone
               </Label>
-              <Input
-                id="phone"
-                name="phone"
-                type="text"
-                className="h-11"
-                placeholder="+001 2245 67 980 35"
-              />
+              <PhoneInput id="phone" value={phone} onChange={setPhone} invalid={phoneIsInvalid} />
+              {/* The visible field shows spaces; the form sends the normalized number, e.g. +250788123456 */}
+              <input type="hidden" name="phone" value={phone ?? ""} />
             </div>
 
             {/* Champ Email */}

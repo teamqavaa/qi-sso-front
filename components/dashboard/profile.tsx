@@ -1,4 +1,5 @@
 import React from "react";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { getMeAction } from "@/actions/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +47,10 @@ export default async function Profile() {
         {user.phone && (
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Phone</span>
-            <p className="text-base text-slate-800 dark:text-slate-200">{user.phone}</p>
+            {/* Shown with spaces (+250 788 123 456); a number that can't be read is shown as saved */}
+            <p className="text-base text-slate-800 dark:text-slate-200">
+              {parsePhoneNumberFromString(user.phone)?.formatInternational() ?? user.phone}
+            </p>
           </div>
         )}
 
